@@ -1,4 +1,4 @@
-# agent-never-sees-key
+# sample-greennode-agent-never-sees-key
 
 Let an AI agent **use** a Model-as-a-Service API key without ever **seeing** it, using only community tools:
 
@@ -6,9 +6,7 @@ Let an AI agent **use** a Model-as-a-Service API key without ever **seeing** it,
 - **Envoy Gateway** `SecurityPolicy` checks the agent's short-lived Kubernetes ServiceAccount token (JWT) and allows only listed paths.
 - **Envoy access log** records who called what (`sub` claim), never the token.
 
-```
-agent pod ──(10-min SA token)──▶ Envoy Gateway: JWT + allowlist ──▶ Agent Router: inject key ──▶ MaaS
-```
+![Before and after: the agent holds a 10-minute token, the gateway holds the real key](docs/fig-a-before-after.png)
 
 ## Run
 
@@ -21,6 +19,8 @@ bash 03-security-policy.sh             # JWT check + path allowlist
 kubectl apply -f access-log.yaml -f agent.yaml
 bash 04-test.sh                        # the checks below
 ```
+
+![Request flow and the checks](docs/fig-b-request-flow.png)
 
 | # | Check | Expected |
 |---|---|---|
@@ -45,10 +45,16 @@ Run end to end on 2026-12-22 (Ubuntu 24.04 VM, 4 vCPU / 8 GB, about 25 minutes i
 
 Issues and PRs welcome.
 
+## Not running on Kubernetes?
+
+Same idea, different room card: the real key stays in the gateway, the agent holds something short-lived, scoped or revocable.
+
+![Where the short-lived credential comes from in each environment](docs/fig-c-not-on-k8s.png)
+
 ## Production notes
 
 Store and rotate the key in OpenBao/Vault and sync it with External Secrets Operator. Keep the allowlist small and require human approval for write/delete actions: a hidden key does not make actions safe.
 
 ## License
 
-Apache-2.0
+MIT
