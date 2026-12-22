@@ -1,0 +1,22 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata: {name: envoy-ai-gateway-basic, namespace: default}
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        container: {resources: {}}
+  telemetry:
+    accessLog:
+      settings:
+        - format:
+            type: JSON
+            json:
+              time: "%START_TIME%"
+              agent: "%REQ(X-AGENT-SUB)%"
+              method: "%REQ(:METHOD)%"
+              path: "%REQ(:PATH)%"
+              status: "%RESPONSE_CODE%"
+          sinks:
+            - {type: File, file: {path: /dev/stdout}}
