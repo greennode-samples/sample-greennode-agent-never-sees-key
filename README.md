@@ -6,6 +6,12 @@ Let an AI agent **use** a Model-as-a-Service API key without ever **seeing** it,
 - **Envoy Gateway** `SecurityPolicy` checks the agent's short-lived Kubernetes ServiceAccount token (JWT) and allows only listed paths.
 - **Envoy access log** records who called what (`sub` claim), never the token.
 
+## The idea in one picture
+
+![AI Agent: use the key, never see the key. Room card, not master key; proxy injects credentials; short-lived tokens; one identity per agent; hidden key is not safe actions](docs/idea-cheatsheet.png)
+
+## How this lab does it
+
 ![Before and after: the agent holds a 10-minute token, the gateway holds the real key](docs/fig-a-before-after.png)
 
 ## Run
